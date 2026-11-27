@@ -20,8 +20,10 @@ El flujo de entrega de `ms-vehiculos` se automatizó mediante GitHub Actions en 
 
 Esta visibilidad permite tomar decisiones técnicas respaldadas por datos en todo el ciclo de vida. Antes de liberar, los reportes de Snyk y Maven indican exactamente qué dependencias parchear o qué módulos requieren mayor cobertura de pruebas. Ya en producción, el monitoreo continuo en CloudWatch guía la operación: un aumento en los tiempos de despliegue sugiere optimizar las capas del `Dockerfile`, un uso sostenido de CPU o memoria sobre el 80 % justifica escalar los recursos de la tarea en Fargate, y una alerta de errores en SNS permite auditar los logs de inmediato o ejecutar un *rollback* hacia una revisión anterior estable.
 
+*Evidencia del microservicio levantado*
 ![Evidencia del microservicio levantado](./evidencias/ms-vehiculos-up.png)
 
+*Evidencia de la correcta conexión a la base de datos RDS*
 ![Evidencia del correcto funcionamiento de la base de datos RDS](./evidencias/ms-vehiculos-database-up.png)
 
 ## Demostración de detención del pipeline ante una falla crítica
@@ -30,6 +32,7 @@ El pipeline opera bajo un esquema de fallo rápido (*fail-fast*), donde cualquie
 
 Ante este riesgo, Snyk abortó de inmediato el primer trabajo antes de que se ejecutara el `push` hacia Docker Hub y dejó el segundo trabajo de despliegue en AWS en estado *Skipped*, impidiendo que una imagen vulnerable llegara a producción. El flujo solo logró completarse en verde tras actualizar Spring Boot a `4.0.10`, `springdoc-openapi` a `3.2.1` y fijar `jackson-bom` en `3.1.8` dentro del `pom.xml`, eliminando por completo las rutas vulnerables.
 
+*Evidencia de bloqueo en Snyk*
 ![Evidencia de bloqueo en Snyk](./evidencias/falla-snyk.png)
 
 
@@ -47,6 +50,7 @@ Ante este riesgo, Snyk abortó de inmediato el primer trabajo antes de que se ej
 
 - **AWS CloudWatch**: se utilizó aws cloudwatch para visualizar logs del microservicio porque fue la herramienta vista en clases.
 
+*Evidencia de AWS CloudWatch*
 ![Evidencia widget de AWS Cloudwatch](./evidencias/aws-cloudwatch.png)
 
 - **Snyk**: se utilizó snyk para implementar politicas de cumplimiento porque fué la herramienta que se utilizó en el curso.
