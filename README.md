@@ -59,4 +59,4 @@ Ante este riesgo, Snyk abortó de inmediato el primer trabajo antes de que se ej
 
 ### Reflexión individual
 
-- **Jorge Abarca Lagos**: personalmente lo que más me complicó fué leer y entender los errores por falta de experiencia/conocimientos, el apoyo de IA fue principalmente por este motivo, lo demas fue seguir el paso a paso visto en clases y adaptarlo al microservicio trabajado, un ejemplo de esto es que en clases se vió la parte de cliente/servidor ya que los 3 microservicios (2 de backend y 1 frontend) estaban conectados, y en ms-vehiculos no fué necesario.
+- **Jorge Abarca Lagos**: personalmente lo que más me complicó fué leer y entender los errores por falta de experiencia/conocimientos, el apoyo de IA fue principalmente por este motivo, lo demas fue seguir el paso a paso visto en clases y adaptarlo al microservicio trabajado, un ejemplo de esto es que en la configuración de cluster vista en clases se configuró la parte de cliente/servidor ya que los 3 microservicios (2 de backend y 1 frontend) estaban conectados, y en ms-vehiculos no fué necesario.

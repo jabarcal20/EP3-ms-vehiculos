@@ -103,7 +103,7 @@ jobs:
         id: timer_start
         run: echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
 
-      - name: Forzar nuevo despliegue en ECS Fargate (IE2)
+      - name: Forzar nuevo despliegue en ECS Fargate
         run: |
           aws ecs update-service \
             --cluster ${{ env.ECS_CLUSTER }} \
