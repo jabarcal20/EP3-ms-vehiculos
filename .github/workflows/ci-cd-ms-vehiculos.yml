@@ -40,7 +40,7 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }} # Elimina esta línea si no usas AWS Academy
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Publicar cobertura de pruebas en CloudWatch (IE3)
+      - name: Publicar cobertura de pruebas en aws CloudWatch 
         run: |
           COVERAGE_VALUE=$(awk -F"," 'NR>1 { missed+=$4; covered+=$5 } END { if (missed+covered > 0) printf "%.2f", (covered/(missed+covered))*100; else print "0" }' target/site/jacoco/jacoco.csv)
           echo "Cobertura JaCoCo: ${COVERAGE_VALUE}%"
@@ -60,10 +60,13 @@ jobs:
             -t ${{ secrets.DOCKERHUB_USERNAME }}/ms-vehiculos:${{ steps.meta.outputs.tag }} \
             -t ${{ secrets.DOCKERHUB_USERNAME }}/ms-vehiculos:latest .
 
-      - name: Escaneo de dependencias e imagen con Snyk (IE5)
+      - name: Escaneo de dependencias e imagen con Snyk
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          npm install -g snyk
-          snyk auth ${{ secrets.SNYK_TOKEN }}
+          curl --compressed https://static.snyk.io/cli/latest/snyk-linux -o snyk
+          chmod +x ./snyk
+          sudo mv ./snyk /usr/local/bin/
           snyk test --severity-threshold=high
           snyk container test ${{ secrets.DOCKERHUB_USERNAME }}/ms-vehiculos:${{ steps.meta.outputs.tag }} \
             --file=Dockerfile --severity-threshold=high
@@ -82,7 +85,7 @@ jobs:
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/ms-vehiculos:latest
 
   despliegue-ecs:
-    name: 2. Despliegue en Amazon ECS (Fargate)
+    name: 2. Despliegue en Amazon ECS Fargate
     needs: calidad-seguridad-y-build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -110,7 +113,7 @@ jobs:
             --cluster ${{ env.ECS_CLUSTER }} \
             --service ${{ env.ECS_SERVICE }}
 
-      - name: Obtener IP pública y validar disponibilidad (IE1)
+      - name: Obtener IP pública y validar disponibilidad 
         run: |
           TASK_ARN=$(aws ecs list-tasks --cluster ${{ env.ECS_CLUSTER }} --service-name ${{ env.ECS_SERVICE }} --desired-status RUNNING --query "taskArns[0]" --output text)
           ENI_ID=$(aws ecs describe-tasks --cluster ${{ env.ECS_CLUSTER }} --tasks "$TASK_ARN" --query "tasks[0].attachments[0].details[?name=='networkInterfaceId'].value" --output text)
@@ -128,7 +131,7 @@ jobs:
           echo "Error: ms-vehiculos no respondió a tiempo"
           exit 1
 
-      - name: Publicar Tiempo de Despliegue en CloudWatch (IE3)
+      - name: Publicar Tiempo de Despliegue en CloudWatch
         run: |
           END_TIME=$(date +%s)
           DURATION=$((END_TIME - ${{ steps.timer_start.outputs.start }}))
